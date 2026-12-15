@@ -878,7 +878,7 @@ impl TitleBar {
                     .when(self.worktree_count(cx) > 1, |this| {
                         this.end_icon(
                             Icon::new(IconName::ChevronDown)
-                                .size(IconSize::XSmall)
+                                .size(IconSize::Small)
                                 .color(Color::Muted),
                         )
                     })
@@ -930,7 +930,7 @@ impl TitleBar {
                     .when(self.worktree_count(cx) > 1, |this| {
                         this.end_icon(
                             Icon::new(IconName::ChevronDown)
-                                .size(IconSize::XSmall)
+                                .size(IconSize::Small)
                                 .color(Color::Muted),
                         )
                     })
@@ -1034,7 +1034,7 @@ impl TitleBar {
                         .loading(is_creating)
                         .start_icon(
                             Icon::new(IconName::GitWorktree)
-                                .size(IconSize::XSmall)
+                                .size(IconSize::Medium)
                                 .color(Color::Muted),
                         ),
                     move |_window, cx| {
@@ -1065,7 +1065,7 @@ impl TitleBar {
                         .tab_index(0isize)
                         .start_icon(
                             Icon::new(IconName::GitBranchPlus)
-                                .size(IconSize::XSmall)
+                                .size(IconSize::Medium)
                                 .color(Color::Muted),
                         )
                 } else {
@@ -1076,7 +1076,7 @@ impl TitleBar {
                         .tab_index(0isize)
                         .start_icon(
                             Icon::new(branch_icon)
-                                .size(IconSize::XSmall)
+                                .size(IconSize::Medium)
                                 .color(branch_icon_color),
                         )
                 };

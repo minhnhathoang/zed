@@ -1037,7 +1037,7 @@ fn render_landing_action_button<A: Action>(
     handler: fn(&mut ProjectSearchView, &A, &mut Window, &mut Context<ProjectSearchView>),
 ) -> impl IntoElement {
     Button::new(id, label)
-        .start_icon(Icon::new(icon).size(IconSize::Small))
+        .start_icon(Icon::new(icon).size(IconSize::Medium))
         .key_binding(KeyBinding::for_action_in(action, &focus_handle, cx))
         .on_click({
             let focus_handle = focus_handle.clone();
