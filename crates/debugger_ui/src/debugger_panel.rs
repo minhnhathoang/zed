@@ -626,7 +626,7 @@ impl DebugPanel {
 
         let new_session_button = || {
             IconButton::new("debug-new-session", IconName::Plus)
-                .icon_size(IconSize::Small)
+                .icon_size(IconSize::Medium)
                 .on_click({
                     move |_, window, cx| window.dispatch_action(crate::Start.boxed_clone(), cx)
                 })
@@ -645,7 +645,7 @@ impl DebugPanel {
 
         let edit_debug_json_button = || {
             IconButton::new("debug-edit-debug-json", IconName::Code)
-                .icon_size(IconSize::Small)
+                .icon_size(IconSize::Medium)
                 .on_click(|_, window, cx| {
                     window.dispatch_action(zed_actions::OpenProjectDebugTasks.boxed_clone(), cx);
                 })
@@ -654,14 +654,14 @@ impl DebugPanel {
 
         let documentation_button = || {
             IconButton::new("debug-open-documentation", IconName::CircleHelp)
-                .icon_size(IconSize::Small)
+                .icon_size(IconSize::Medium)
                 .on_click(move |_, _, cx| cx.open_url("https://zed.dev/docs/debugger"))
                 .tooltip(Tooltip::text("Open Documentation"))
         };
 
         let logs_button = || {
             IconButton::new("debug-open-logs", IconName::Notepad)
-                .icon_size(IconSize::Small)
+                .icon_size(IconSize::Medium)
                 .on_click(move |_, window, cx| {
                     window.dispatch_action(debugger_tools::OpenDebugAdapterLogs.boxed_clone(), cx)
                 })
@@ -713,7 +713,7 @@ impl DebugPanel {
                                                     "debug-pause",
                                                     IconName::DebugPause,
                                                 )
-                                                .icon_size(IconSize::Small)
+                                                .icon_size(IconSize::Medium)
                                                 .on_click(window.listener_for(
                                                     running_state,
                                                     |this, _, _window, cx| {
@@ -737,7 +737,7 @@ impl DebugPanel {
                                                 "debug-continue",
                                                 IconName::DebugContinue,
                                             )
-                                            .icon_size(IconSize::Small)
+                                            .icon_size(IconSize::Medium)
                                             .disabled(thread_status != ThreadStatus::Stopped)
                                             .on_click(window.listener_for(
                                                 running_state,
@@ -767,7 +767,7 @@ impl DebugPanel {
                                                             "debug-continue-thread",
                                                             IconName::DebugContinueThread,
                                                         )
-                                                        .icon_size(IconSize::Small)
+                                                        .icon_size(IconSize::Medium)
                                                         .disabled(
                                                             thread_status != ThreadStatus::Stopped,
                                                         )
@@ -795,7 +795,7 @@ impl DebugPanel {
                                     })
                                     .child(
                                         IconButton::new("step-over", IconName::DebugStepOver)
-                                            .icon_size(IconSize::Small)
+                                            .icon_size(IconSize::Medium)
                                             .on_click(window.listener_for(
                                                 running_state,
                                                 |this, _, _window, cx| {
@@ -817,7 +817,7 @@ impl DebugPanel {
                                     )
                                     .child(
                                         IconButton::new("step-into", IconName::DebugStepInto)
-                                            .icon_size(IconSize::Small)
+                                            .icon_size(IconSize::Medium)
                                             .on_click(window.listener_for(
                                                 running_state,
                                                 |this, _, _window, cx| {
@@ -839,7 +839,7 @@ impl DebugPanel {
                                     )
                                     .child(
                                         IconButton::new("step-out", IconName::DebugStepOut)
-                                            .icon_size(IconSize::Small)
+                                            .icon_size(IconSize::Medium)
                                             .on_click(window.listener_for(
                                                 running_state,
                                                 |this, _, _window, cx| {
@@ -862,7 +862,7 @@ impl DebugPanel {
                                     .child(Divider::vertical())
                                     .child(
                                         IconButton::new("debug-restart", IconName::RotateCcw)
-                                            .icon_size(IconSize::Small)
+                                            .icon_size(IconSize::Medium)
                                             .on_click(window.listener_for(
                                                 running_state,
                                                 |this, _, window, cx| {
@@ -883,7 +883,7 @@ impl DebugPanel {
                                     )
                                     .child(
                                         IconButton::new("debug-stop", IconName::Power)
-                                            .icon_size(IconSize::Small)
+                                            .icon_size(IconSize::Medium)
                                             .on_click(window.listener_for(
                                                 running_state,
                                                 |this, _, _window, cx| {
@@ -935,7 +935,7 @@ impl DebugPanel {
                                                 thread_status != ThreadStatus::Stopped
                                                     && thread_status != ThreadStatus::Running,
                                             )
-                                            .icon_size(IconSize::Small)
+                                            .icon_size(IconSize::Medium)
                                             .on_click(window.listener_for(
                                                 running_state,
                                                 |this, _, _, cx| {
@@ -1359,7 +1359,7 @@ impl DebugPanel {
                     )
                     .width(chevron_button_size)
                     .height(chevron_button_size.into())
-                    .child(Icon::new(IconName::ChevronDown).size(IconSize::XSmall)),
+                    .child(Icon::new(IconName::ChevronDown).size(IconSize::Small)),
             )
             .menu({
                 let running_state = running_state.clone();

@@ -303,7 +303,7 @@ impl Render for StashMessageModal {
                     .pb_1()
                     .w_full()
                     .gap_1p5()
-                    .child(Icon::new(IconName::GitBranch).size(IconSize::XSmall))
+                    .child(Icon::new(IconName::GitBranch).size(IconSize::Medium))
                     .child(Headline::new(self.kind.title()).size(HeadlineSize::XSmall)),
             )
             .child(div().px_3().pb_3().w_full().child(self.editor.clone()))
@@ -6807,7 +6807,7 @@ impl GitPanel {
                 use remote_output::SuccessStyle::*;
                 let this = this.icon(
                     Icon::new(IconName::GitBranch)
-                        .size(IconSize::Small)
+                        .size(IconSize::Medium)
                         .color(Color::Muted),
                 );
                 match (style, is_push) {
@@ -10652,7 +10652,7 @@ impl RenderOnce for PanelRepoFooter {
                     .flex_1()
                     .overflow_hidden()
                     .gap_px()
-                    .child(Icon::new(IconName::GitBranch).size(IconSize::Small).color(
+                    .child(Icon::new(IconName::GitBranch).size(IconSize::Medium).color(
                         if single_repo {
                             Color::Disabled
                         } else {
