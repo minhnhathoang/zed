@@ -2809,7 +2809,7 @@ impl Pane {
     ) -> Option<AnyElement> {
         let icon = item
             .tab_icon(window, cx)?
-            .size(IconSize::Small)
+            .size(IconSize::Medium)
             .color(Color::Muted);
 
         let item_diagnostic = item
@@ -3487,7 +3487,7 @@ impl Pane {
         let focus_handle = self.focus_handle.clone();
 
         let navigate_backward = IconButton::new("navigate_backward", IconName::ArrowLeft)
-            .icon_size(IconSize::Small)
+            .icon_size(IconSize::Medium)
             .on_click({
                 let entity = cx.entity();
                 move |_, window, cx| {
@@ -3510,7 +3510,7 @@ impl Pane {
             });
 
         let navigate_forward = IconButton::new("navigate_forward", IconName::ArrowRight)
-            .icon_size(IconSize::Small)
+            .icon_size(IconSize::Medium)
             .on_click({
                 let entity = cx.entity();
                 move |_, window, cx| {
@@ -4336,7 +4336,7 @@ fn default_render_tab_bar_buttons(
         .child(
             PopoverMenu::new("pane-tab-bar-popover-menu")
                 .trigger_with_tooltip(
-                    IconButton::new("plus", IconName::Plus).icon_size(IconSize::Small),
+                    IconButton::new("plus", IconName::Plus).icon_size(IconSize::Medium),
                     Tooltip::text("New…"),
                 )
                 .anchor(Anchor::TopRight)
@@ -4361,7 +4361,7 @@ fn default_render_tab_bar_buttons(
             PopoverMenu::new("pane-tab-bar-split")
                 .trigger_with_tooltip(
                     IconButton::new("split", IconName::Split)
-                        .icon_size(IconSize::Small)
+                        .icon_size(IconSize::Medium)
                         .disabled(!can_clone && !can_split_move),
                     Tooltip::text("Split Pane"),
                 )
@@ -4388,7 +4388,7 @@ fn default_render_tab_bar_buttons(
         .child({
             let zoomed = pane.is_zoomed();
             IconButton::new("toggle_zoom", IconName::Maximize)
-                .icon_size(IconSize::Small)
+                .icon_size(IconSize::Medium)
                 .toggle_state(zoomed)
                 .selected_icon(IconName::Minimize)
                 .on_click(cx.listener(|pane, _, window, cx| {
