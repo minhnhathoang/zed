@@ -25,6 +25,16 @@ util::fs_embed! {
 
 impl AssetSource for Assets {
     fn load(&self, path: &str) -> Result<Option<std::borrow::Cow<'static, [u8]>>> {
+        if let Some(name) = path.strip_prefix("icons/")
+            && name.ends_with(".svg")
+            && !name.contains(['/', '\\', ':'])
+            && let Some(directory) = std::env::var_os("ZED_CUSTOM_ICON_DIR")
+            && let Ok(data) = std::fs::read(std::path::Path::new(&directory).join(name))
+            && !data.is_empty()
+        {
+            return Ok(Some(std::borrow::Cow::Owned(data)));
+        }
+
         Self::get(path)
             .map(|f| Some(f.data))
             .with_context(|| format!("loading asset at path {path:?}"))
