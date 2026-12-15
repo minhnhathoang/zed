@@ -474,13 +474,12 @@ pub fn render_item<T, M: IntoIterator<Item = Range<usize>>>(
         .map(|range| (range, highlight_style));
 
     let text_style = buffer_text_style(cx);
-    let buffer_font_size = text_style.font_size;
     let highlights = gpui::combine_highlights(
         custom_highlights,
         outline_item.highlight_ranges.iter().cloned(),
     );
 
-    div().text_size(buffer_font_size).child(
+    div().text_ui(cx).child(
         StyledText::new(outline_item.text.clone()).with_default_highlights(&text_style, highlights),
     )
 }

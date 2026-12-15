@@ -1028,7 +1028,7 @@ impl TitleBar {
                 .trigger_with_tooltip(
                     Button::new("worktree_picker_trigger", display_label)
                         .selected_style(ButtonStyle::Tinted(TintColor::Accent))
-                        .label_size(LabelSize::Small)
+                        .label_size(LabelSize::Default)
                         .color(Color::Muted)
                         .tab_index(0isize)
                         .loading(is_creating)
@@ -1061,7 +1061,7 @@ impl TitleBar {
                 let trigger = if is_detached_head {
                     Button::new("project_branch_trigger", "Create Branch")
                         .selected_style(ButtonStyle::Tinted(TintColor::Accent))
-                        .label_size(LabelSize::Small)
+                        .label_size(LabelSize::Default)
                         .tab_index(0isize)
                         .start_icon(
                             Icon::new(IconName::GitBranchPlus)
@@ -1071,7 +1071,7 @@ impl TitleBar {
                 } else {
                     Button::new("project_branch_trigger", branch_name)
                         .selected_style(ButtonStyle::Tinted(TintColor::Accent))
-                        .label_size(LabelSize::Small)
+                        .label_size(LabelSize::Default)
                         .color(Color::Muted)
                         .tab_index(0isize)
                         .start_icon(
@@ -1120,7 +1120,7 @@ impl TitleBar {
                 .when(show_separator, |this| {
                     this.child(
                         Label::new("/")
-                            .size(LabelSize::Small)
+                            .size(LabelSize::Default)
                             .color(Color::Muted)
                             .alpha(0.25),
                     )
