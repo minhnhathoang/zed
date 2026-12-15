@@ -24,7 +24,7 @@ jobs:
           set -euo pipefail
           stable=$(gh api repos/zed-industries/zed/releases/latest --jq .tag_name)
           [[ "$stable" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          tag="custom-$stable-r1"
+          tag="custom-$stable-r2"
           if gh release view "$tag" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft | grep -qx false; then exit 0; fi
           gh auth setup-git
           git init -q
@@ -32,10 +32,10 @@ jobs:
           if ! git ls-remote --exit-code origin "refs/tags/$tag"; then
             git fetch --no-tags --depth=1 https://github.com/zed-industries/zed.git "refs/tags/$stable"
             git checkout --detach FETCH_HEAD
-            git fetch --no-tags --depth=3 origin 0b48ae204eb24aa7b98daa3dd63950012d719211
+            git fetch --no-tags --depth=4 origin 549040820083015d625a51cee3a50e6d39ef74f5
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git cherry-pick -x 2dd1e7ce9f0984ebd1fa22cda9b377b8500715b4 0b48ae204eb24aa7b98daa3dd63950012d719211
+            git cherry-pick -x 2dd1e7ce9f0984ebd1fa22cda9b377b8500715b4 0b48ae204eb24aa7b98daa3dd63950012d719211 549040820083015d625a51cee3a50e6d39ef74f5
             git push origin "HEAD:refs/tags/$tag"
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
@@ -86,4 +86,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.prepare.outputs.tag }}
         run: |
-          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --notes "Linux x86_64. Stable Zed with local UI sizing changes." zed-editor-linux-x86_64.gz
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --notes "Linux x86_64. Stable Zed with local UI sizing and optional external UI icons." zed-editor-linux-x86_64.gz
