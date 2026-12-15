@@ -6715,30 +6715,32 @@ impl ProjectPanel {
                         let decoration_color =
                             entry_diagnostic_aware_icon_decoration_and_color(diagnostic_severity)
                                 .map(|(_, color)| color);
-                        let decorated = |glyph: SharedString,
-                                         decoration_kind: IconDecorationKind,
-                                         color: Color| {
-                            DecoratedIcon::new(
-                                Icon::from_path(glyph).color(Color::Muted),
-                                Some(
-                                    IconDecoration::new(decoration_kind, bg_color, cx)
-                                        .group_name(Some(GROUP_NAME.into()))
-                                        .knockout_hover_color(bg_hover_color)
-                                        .color(color.color(cx))
-                                        .position(Point {
-                                            x: px(-2.),
-                                            y: px(-2.),
-                                        }),
-                                ),
-                            )
-                            .into_any_element()
-                        };
+                        let decorated =
+                            |glyph: Icon, decoration_kind: IconDecorationKind, color: Color| {
+                                DecoratedIcon::new(
+                                    glyph.color(Color::Muted),
+                                    Some(
+                                        IconDecoration::new(decoration_kind, bg_color, cx)
+                                            .group_name(Some(GROUP_NAME.into()))
+                                            .knockout_hover_color(bg_hover_color)
+                                            .color(color.color(cx))
+                                            .position(Point {
+                                                x: px(-2.),
+                                                y: px(-2.),
+                                            }),
+                                    ),
+                                )
+                                .into_any_element()
+                            };
 
                         let icon_slot = if let Some(icon) = &icon {
                             Some(match diagnostic_mark.zip(decoration_color) {
-                                Some((DiagnosticMark::OnIcon(decoration_kind), color)) => {
-                                    div().child(decorated(icon.clone(), decoration_kind, color))
-                                }
+                                Some((DiagnosticMark::OnIcon(decoration_kind), color)) => div()
+                                    .child(decorated(
+                                        Icon::from_path(icon.clone()),
+                                        decoration_kind,
+                                        color,
+                                    )),
                                 _ => h_flex()
                                     .child(Icon::from_path(icon.to_string()).color(Color::Muted)),
                             })
@@ -6764,15 +6766,15 @@ impl ProjectPanel {
                             )
                         };
 
-                        let chevron =
-                            chevron.map(|chevron| match diagnostic_mark.zip(decoration_color) {
-                                Some((DiagnosticMark::OnChevron(decoration_kind), color)) => {
-                                    decorated(chevron, decoration_kind, color)
+                        let chevron = chevron.map(|path| {
+                            let icon = Icon::from_path(path).size(IconSize::Small);
+                            match diagnostic_mark.zip(decoration_color) {
+                                Some((DiagnosticMark::OnChevron(kind), color)) => {
+                                    decorated(icon, kind, color)
                                 }
-                                _ => Icon::from_path(chevron)
-                                    .color(Color::Muted)
-                                    .into_any_element(),
-                            });
+                                _ => icon.color(Color::Muted).into_any_element(),
+                            }
+                        });
 
                         match (chevron, icon_slot) {
                             (Some(chevron), Some(icon_slot)) => {
@@ -6784,7 +6786,7 @@ impl ProjectPanel {
                                     .gap_0p5()
                                     .child(
                                         h_flex()
-                                            .size(IconSize::default().rems())
+                                            .size(IconSize::Small.rems())
                                             .invisible()
                                             .flex_none(),
                                     )

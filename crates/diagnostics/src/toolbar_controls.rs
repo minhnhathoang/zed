@@ -60,7 +60,7 @@ impl Render for ToolbarControls {
             .gap_1()
             .child({
                 IconButton::new("toggle_search", IconName::MagnifyingGlass)
-                    .icon_size(IconSize::Small)
+                    .icon_size(IconSize::Medium)
                     .tooltip(Tooltip::for_action_title(
                         "Buffer Search",
                         &buffer_search::Deploy::find(),
@@ -72,7 +72,7 @@ impl Render for ToolbarControls {
             .when(is_agent_enabled, |this| {
                 this.child(
                     IconButton::new("inline_assist", IconName::ZedAssistant)
-                        .icon_size(IconSize::Small)
+                        .icon_size(IconSize::Medium)
                         .tooltip(Tooltip::for_action_title(
                             "Inline Assist",
                             &InlineAssist::default(),
@@ -87,7 +87,7 @@ impl Render for ToolbarControls {
                     div.child(
                         IconButton::new("stop-updating", IconName::Stop)
                             .icon_color(Color::Error)
-                            .icon_size(IconSize::Small)
+                            .icon_size(IconSize::Medium)
                             .tooltip(Tooltip::for_action_title(
                                 "Stop Diagnostics Update",
                                 &ToggleDiagnosticsRefresh,
@@ -102,7 +102,7 @@ impl Render for ToolbarControls {
                 } else {
                     div.child(
                         IconButton::new("refresh-diagnostics", IconName::ArrowCircle)
-                            .icon_size(IconSize::Small)
+                            .icon_size(IconSize::Medium)
                             .tooltip(Tooltip::for_action_title(
                                 "Refresh Diagnostics",
                                 &ToggleDiagnosticsRefresh,
@@ -120,7 +120,7 @@ impl Render for ToolbarControls {
             .child(
                 IconButton::new("toggle-warnings", IconName::Warning)
                     .icon_color(warning_color)
-                    .icon_size(IconSize::Small)
+                    .icon_size(IconSize::Medium)
                     .tooltip(Tooltip::text(warning_tooltip))
                     .on_click(cx.listener(|this, _, window, cx| {
                         if let Some(editor) = &this.editor {
