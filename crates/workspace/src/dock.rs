@@ -1259,6 +1259,22 @@ impl Dock {
     }
 }
 
+impl Dock {
+    fn project_and_git(&self, active: &PanelEntry, cx: &App) -> Option<(&PanelEntry, &PanelEntry)> {
+        if self.position != DockPosition::Right
+            || !matches!(active.panel.panel_key(), "ProjectPanel" | "GitPanel")
+        {
+            return None;
+        }
+        let find = |key: &str| {
+            self.panel_entries
+                .iter()
+                .find(|entry| entry.panel.panel_key() == key && entry.panel.enabled(cx))
+        };
+        Some((find("ProjectPanel")?, find("GitPanel")?))
+    }
+}
+
 impl Render for Dock {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let dispatch_context = Self::dispatch_context(cx);
@@ -1343,19 +1359,37 @@ impl Render for Dock {
                     DockPosition::Right => this.border_l_1(),
                     DockPosition::Bottom => this.border_t_1(),
                 })
-                .child(
-                    div()
-                        .map(|this| match self.position().axis() {
-                            Axis::Horizontal => this.w_full().h_full(),
-                            Axis::Vertical => this.h_full().w_full(),
-                        })
-                        .child(
-                            entry
-                                .panel
-                                .to_any()
-                                .cached(StyleRefinement::default().v_flex().size_full()),
-                        ),
-                )
+                .child({
+                    let panel_view = |entry: &PanelEntry| {
+                        entry
+                            .panel
+                            .to_any()
+                            .cached(StyleRefinement::default().v_flex().size_full())
+                    };
+                    if let Some((project, git)) = self.project_and_git(entry, cx) {
+                        v_flex()
+                            .size_full()
+                            .child(
+                                div()
+                                    .w_full()
+                                    .min_h_0()
+                                    .flex_1()
+                                    .overflow_hidden()
+                                    .child(panel_view(project)),
+                            )
+                            .child(Divider::horizontal())
+                            .child(
+                                div()
+                                    .w_full()
+                                    .min_h_0()
+                                    .flex_1()
+                                    .overflow_hidden()
+                                    .child(panel_view(git)),
+                            )
+                    } else {
+                        div().size_full().child(panel_view(entry))
+                    }
+                })
                 .when(self.resizable(cx), |this| {
                     this.child(create_resize_handle())
                 })
