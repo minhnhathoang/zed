@@ -1357,6 +1357,7 @@ pub struct GitPanel {
     commit_history: CommitHistory,
     focused_history_entry: Option<usize>,
     active_history_sha: Option<Oid>,
+    pinned_commit: Option<PinnedCommit>,
     history_keyboard_nav: bool,
     _commit_message_buffer_subscription: Option<Subscription>,
     _repo_subscriptions: Vec<Subscription>,
@@ -1415,6 +1416,12 @@ impl CommitEditorLayout {
 struct BulkStaging {
     repo_id: RepositoryId,
     anchor: RepoPath,
+}
+
+struct PinnedCommit {
+    sha: Oid,
+    files: Rc<[crate::git_graph::ChangedFileEntry]>,
+    scroll: UniformListScrollHandle,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1804,6 +1811,7 @@ impl GitPanel {
                 commit_history: CommitHistory::Loading,
                 focused_history_entry: None,
                 active_history_sha: None,
+                pinned_commit: None,
                 history_keyboard_nav: false,
                 _commit_message_buffer_subscription: None,
                 _repo_subscriptions: Vec::new(),
@@ -5908,6 +5916,7 @@ impl GitPanel {
         let active_repository_changed = self.active_repository.as_ref().map(Entity::entity_id)
             != new_active_repository.as_ref().map(Entity::entity_id);
         if active_repository_changed {
+            self.pinned_commit = None;
             self.clear_marks();
             self.set_skip_hooks_enabled(false, cx);
             if self.amend_pending {
@@ -7948,6 +7957,73 @@ impl GitPanel {
             ))
     }
 
+    fn render_pinned_commit(
+        &self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        let pin = self.pinned_commit.as_ref()?;
+        let repository = self.active_repository.as_ref()?.downgrade();
+        let workspace = self.workspace.clone();
+        let files = pin.files.clone();
+        let sha = SharedString::from(pin.sha.to_string());
+        let title = format!(
+            "Changed Files ({}) · {}",
+            files.len(),
+            sha.chars().take(7).collect::<String>()
+        );
+        let list = uniform_list("history-changed-files", files.len(), move |range, _, cx| {
+            range
+                .map(|index| {
+                    files[index].render_history_row(
+                        index,
+                        sha.clone(),
+                        repository.clone(),
+                        workspace.clone(),
+                        cx,
+                    )
+                })
+                .collect()
+        })
+        .size_full()
+        .track_scroll(&pin.scroll);
+        Some(
+            v_flex()
+                .flex_1()
+                .min_h_0()
+                .w_full()
+                .overflow_hidden()
+                .child(Divider::horizontal())
+                .child(
+                    h_flex()
+                        .w_full()
+                        .px_2()
+                        .py_1()
+                        .justify_between()
+                        .child(Label::new(title).truncate())
+                        .child(
+                            IconButton::new("hide-history-files", IconName::Close)
+                                .icon_size(IconSize::Small)
+                                .tooltip(Tooltip::text("Hide Changed Files"))
+                                .on_click(cx.listener(|panel, _, _, cx| {
+                                    panel.pinned_commit = None;
+                                    cx.notify();
+                                })),
+                        ),
+                )
+                .child(
+                    div()
+                        .relative()
+                        .flex_1()
+                        .min_h_0()
+                        .w_full()
+                        .child(list)
+                        .vertical_scrollbar_for(&pin.scroll, window, cx),
+                )
+                .into_any_element(),
+        )
+    }
+
     fn render_history_tab(&self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         v_flex().flex_1().size_full().overflow_hidden().map(|this| {
             let has_repo = self.active_repository.is_some();
@@ -8005,7 +8081,17 @@ impl GitPanel {
             if commit_view.repository() != repository {
                 return None;
             }
-            commit_view.commit_sha().parse().ok()
+            let sha = commit_view.commit_sha().parse().ok()?;
+            if let Some(pin) = self.pinned_commit.as_mut().filter(|pin| pin.sha == sha) {
+                pin.files = commit_view.changed_files.clone();
+            } else {
+                self.pinned_commit = Some(PinnedCommit {
+                    sha,
+                    files: commit_view.changed_files.clone(),
+                    scroll: UniformListScrollHandle::new(),
+                });
+            }
+            Some(sha)
         });
         if self.active_history_sha == active_history_sha {
             return;
@@ -10287,7 +10373,16 @@ impl Render for GitPanel {
                             .when(!self.amend_pending, |this| {
                                 this.children(self.render_previous_commit(window, cx))
                             }),
-                        GitPanelTab::History => this.child(self.render_history_tab(window, cx)),
+                        GitPanelTab::History => this
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_h_0()
+                                    .w_full()
+                                    .overflow_hidden()
+                                    .child(self.render_history_tab(window, cx)),
+                            )
+                            .children(self.render_pinned_commit(window, cx)),
                     })
                     .into_any_element(),
             )
