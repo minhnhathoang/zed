@@ -35,6 +35,7 @@ use settings::{DiffViewStyle, Settings};
 use std::{
     any::{Any, TypeId},
     path::PathBuf,
+    rc::Rc,
     sync::Arc,
 };
 use theme::ActiveTheme;
@@ -77,6 +78,7 @@ pub fn init(cx: &mut App) {
 
 pub struct CommitView {
     commit: CommitDetails,
+    pub(crate) changed_files: Rc<[crate::git_graph::ChangedFileEntry]>,
     editor: Entity<SplittableEditor>,
     message: Entity<Markdown>,
     message_expanded: bool,
@@ -242,13 +244,8 @@ impl CommitView {
                 let commit_diff = commit_diff?;
                 let commit_details = commit_details?;
                 let (commit_diff, commit_details) = futures::join!(commit_diff, commit_details);
-                let mut commit_diff = commit_diff.log_err()?;
+                let commit_diff = commit_diff.log_err()?;
                 let commit_details = commit_details.log_err()?;
-
-                // Filter to specific file if requested
-                if let Some(ref filter_path) = options.file_filter {
-                    commit_diff.files.retain(|f| &f.path == filter_path);
-                }
 
                 let repo = repo.upgrade()?;
 
@@ -359,6 +356,14 @@ impl CommitView {
         let project_clone = project.clone();
         let reveal_file_clone = reveal_file.clone();
         let mut files = commit_diff.files;
+        // Keep the full commit index even when only one diff is open.
+        let changed_files = files
+            .iter()
+            .map(|file| crate::git_graph::ChangedFileEntry::from_commit_file(file, cx))
+            .collect();
+        if let Some(filter_path) = &file_filter {
+            files.retain(|file| &file.path == filter_path);
+        }
         let commit_view_settings = EditorSettings::get_global(cx).commit_view;
         // A view filtered to a single file is opened to look at that file, so keep it expanded.
         let collapse_files = !commit_view_settings.expand_files && file_filter.is_none();
@@ -451,6 +456,7 @@ impl CommitView {
 
         Self {
             commit,
+            changed_files,
             editor,
             message,
             message_expanded: commit_view_settings.expand_description,
@@ -1514,6 +1520,7 @@ impl Item for CommitView {
                 message_scroll_handle: ScrollHandle::new(),
                 multibuffer: self.multibuffer.clone(),
                 commit: self.commit.clone(),
+                changed_files: self.changed_files.clone(),
                 stash: self.stash,
                 repository: self.repository.clone(),
                 project: self.project.clone(),

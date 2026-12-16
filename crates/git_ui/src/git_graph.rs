@@ -215,7 +215,7 @@ impl PickerDelegate for CommitTagPickerDelegate {
 }
 
 #[derive(Clone)]
-struct ChangedFileEntry {
+pub(crate) struct ChangedFileEntry {
     status: FileStatus,
     file_name: SharedString,
     dir_path: SharedString,
@@ -223,7 +223,7 @@ struct ChangedFileEntry {
 }
 
 impl ChangedFileEntry {
-    fn from_commit_file(file: &CommitFile, _cx: &App) -> Self {
+    pub(crate) fn from_commit_file(file: &CommitFile, _cx: &App) -> Self {
         let file_name: SharedString = file
             .path
             .file_name()
@@ -254,6 +254,18 @@ impl ChangedFileEntry {
             dir_path,
             repo_path: file.path.clone(),
         }
+    }
+
+    pub(crate) fn render_history_row(
+        &self,
+        index: usize,
+        sha: SharedString,
+        repository: WeakEntity<Repository>,
+        workspace: WeakEntity<Workspace>,
+        cx: &App,
+    ) -> AnyElement {
+        let directory = (!self.dir_path.is_empty()).then(|| self.dir_path.clone());
+        self.render(index, 0, directory, sha, repository, workspace, cx)
     }
 
     fn open_in_commit_view(
